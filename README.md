@@ -1,6 +1,6 @@
 # gbrosyne
 
-Wire GBrain's knowledge graph into Hermes Agent's Mnemosyne memory at two levels -- ambient awareness and relevance-gated injection. Zero added MCP calls, cache-safe by design.
+Wire GBrain's knowledge graph into [Mnemosyne](https://github.com/AxDSan/Mnemosyne) (AxDSan's community memory plugin for Hermes Agent) at two levels -- ambient awareness and relevance-gated injection. Zero added MCP calls, cache-safe by design.
 
 ## What It Does
 
@@ -10,7 +10,7 @@ Wire GBrain's knowledge graph into Hermes Agent's Mnemosyne memory at two levels
 
 ## Why
 
-GBrain and Mnemosyne are both memory systems but operate at different temperatures. Mnemosyne is a hot cache -- always injected, zero latency. GBrain is cold storage -- rich knowledge graph with hybrid search, but requires an explicit MCP tool call to query. The agent doesn't know what GBrain contains unless it asks.
+GBrain and Mnemosyne are both memory systems but operate at different temperatures. Mnemosyne (by AxDSan) is a hot cache -- always injected, zero latency, SQLite-backed. GBrain is cold storage -- rich knowledge graph with hybrid search, but requires an explicit MCP tool call to query. The agent doesn't know what GBrain contains unless it asks.
 
 gbrosyne bridges them. Level 1 gives the agent a table of contents. Level 2 puts relevant pages in front of the agent at session start. Neither adds per-turn latency or breaks prompt caching.
 
@@ -86,3 +86,9 @@ Neither level introduces per-turn variability. The system prompt stays stable wi
 ## License
 
 MIT
+
+## Credits
+
+- [GBrain](https://github.com/garrytan/gbrain) by Garry Tan
+- [Mnemosyne](https://github.com/AxDSan/Mnemosyne) by AxDSan
+- [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research
