@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """Level 1: GBrain → Mnemosyne digest sync.
-Extracts the "shape" of GBrain — people, projects, key concepts —
-and writes a compact summary to Hermes memory.
-"""
-import subprocess, os, sys, json
-from datetime import datetime, timezone
 
-os.environ["LITELLM_BASE_URL"] = "http://100.105.114.43:11435/v1"
+Extracts the "shape" of GBrain — people, projects, key concepts —
+and writes a compact summary directly to Mnemosyne's memory.md file.
+Runs as a no_agent cron job — deterministic, no LLM involved.
+"""
+import subprocess, os, sys, re
+from datetime import datetime, timezone
+from pathlib import Path
+
+# Resolve embedding endpoint from env, fall back to hardcoded
+EMBED_URL = os.environ.get(
+    "LITELLM_BASE_URL",
+    "http://100.105.114.43:11435/v1",
+)
 GBRAIN = "/root/gbrain"
+MEMORY_FILE = Path(os.path.expanduser("~/.hermes/memories/memory.md"))
 
 
 def run_gbrain(cmd_args):
@@ -15,21 +23,28 @@ def run_gbrain(cmd_args):
         ["gbrain"] + cmd_args,
         capture_output=True, text=True,
         cwd=GBRAIN, timeout=30,
-        env={**os.environ, "LITELLM_BASE_URL": "http://100.105.114.43:11435/v1"},
+        env={**os.environ, "LITELLM_BASE_URL": EMBED_URL},
     )
     return result.stdout.strip()
 
 
 def main():
-    # Get stats
-    stats_out = run_gbrain(["stats"])
+    # Quick health check — skip if gbrain is unreachable
+    try:
+        stats_out = run_gbrain(["stats"])
+        if not stats_out:
+            print("SKIP: gbrain unreachable or returned empty stats")
+            return
+    except Exception as e:
+        print(f"SKIP: gbrain health check failed: {e}")
+        return
+
     stats = {}
     for line in stats_out.split("\n"):
         if ":" in line:
             k, v = line.split(":", 1)
             stats[k.strip()] = v.strip()
 
-    # Get pages
     pages_out = run_gbrain(["list", "-n", "100"])
     pages = []
     for line in pages_out.split("\n"):
@@ -44,7 +59,6 @@ def main():
                 "title": parts[3],
             })
 
-    # Filter to interesting pages (exclude auto-facts and test pages)
     interesting = [
         p for p in pages
         if not p["slug"].startswith("fact-")
@@ -68,8 +82,24 @@ def main():
         f"Key concepts: {', '.join(concepts)}."
     )
 
+    # Write directly to memory.md — replace existing GBrain digest line
+    if MEMORY_FILE.exists():
+        content = MEMORY_FILE.read_text()
+        # Replace any existing GBrain digest line
+        content = re.sub(
+            r"^GBrain digest \(.*$",
+            digest,
+            content,
+            flags=re.MULTILINE,
+        )
+        if "GBrain digest" not in content:
+            # No existing digest line — append
+            content = content.rstrip() + "\n" + digest + "\n"
+        MEMORY_FILE.write_text(content)
+    else:
+        MEMORY_FILE.write_text(digest + "\n")
+
     print(digest)
-    return digest
 
 
 if __name__ == "__main__":

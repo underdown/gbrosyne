@@ -78,10 +78,10 @@ Neither level introduces per-turn variability. The system prompt stays stable wi
 
 ## Files
 
-- `scripts/gbrain-digest.py` -- Level 1 digest generator (Python, zero deps beyond stdlib)
+- `scripts/gbrain-digest.py` -- Level 1 digest generator (Python, zero deps). Runs as `no_agent=True` cron — writes directly to Mnemosyne's memory.md file. Reads `LITELLM_BASE_URL` from env (falls back to hardcoded).
 - `plugin/plugin.yaml` -- Hermes plugin manifest
 - `plugin/__init__.py` -- Plugin entry point (registers `pre_llm_call` hook)
-- `plugin/core.py` -- Search and injection logic
+- `plugin/core.py` -- Search and injection logic. Health-checks LM Studio before searching (skips injection if unreachable, 0ms overhead). Uses `@lru_cache(maxsize=128)` for query dedup. Reads `LITELLM_BASE_URL` from env.
 
 ## License
 
