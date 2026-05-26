@@ -12,11 +12,8 @@ from typing import Optional, Dict
 
 import httpx
 
-# Resolve embedding endpoint from env, fall back to hardcoded
-EMBED_URL = os.environ.get(
-    "LITELLM_BASE_URL",
-    "http://100.105.114.43:11435/v1",
-)
+# Embedding endpoint — must be set in environment
+EMBED_URL = os.environ["LITELLM_BASE_URL"]
 
 
 def _lm_studio_healthy(timeout: float = 1.0) -> bool:

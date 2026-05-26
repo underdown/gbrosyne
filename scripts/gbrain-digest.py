@@ -9,11 +9,8 @@ import subprocess, os, sys, re
 from datetime import datetime, timezone
 from pathlib import Path
 
-# Resolve embedding endpoint from env, fall back to hardcoded
-EMBED_URL = os.environ.get(
-    "LITELLM_BASE_URL",
-    "http://100.105.114.43:11435/v1",
-)
+# Embedding endpoint — must be set in environment
+EMBED_URL = os.environ["LITELLM_BASE_URL"]
 GBRAIN = "/root/gbrain"
 MEMORY_FILE = Path(os.path.expanduser("~/.hermes/memories/memory.md"))
 

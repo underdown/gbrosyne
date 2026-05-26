@@ -29,14 +29,14 @@ gbrosyne bridges them. Level 1 gives the agent a table of contents. Level 2 puts
    cp scripts/gbrain-digest.py ~/.hermes/scripts/
    ```
 
-2. Set `LITELLM_BASE_URL` if GBrain uses a non-default embedding endpoint:
+2. Set `LITELLM_BASE_URL` to your GBrain embedding endpoint (required):
    ```bash
    echo 'LITELLM_BASE_URL=http://your-embedding-host:port/v1' >> ~/.hermes/.env
    ```
 
-3. Create the cron job (in Hermes):
-   ```
-   /cron create gbrain-digest hourly "Run ~/.hermes/scripts/gbrain-digest.py. Take its output and save it to memory using the memory tool (action='replace', target='memory', old_text='GBrain digest', content=<script output>). Only update the digest entry."
+3. Create the cron job (in Hermes) as `no_agent=True`:
+   ```bash
+   /cron create gbrain-digest "every 6h" "Run scripts/gbrain-digest.py to sync GBrain shape to Mnemosyne memory" --no-agent --script ~/.hermes/scripts/gbrain-digest.py
    ```
 
 ### Level 2: Injection Plugin
@@ -78,10 +78,11 @@ Neither level introduces per-turn variability. The system prompt stays stable wi
 
 ## Files
 
-- `scripts/gbrain-digest.py` -- Level 1 digest generator (Python, zero deps). Runs as `no_agent=True` cron — writes directly to Mnemosyne's memory.md file. Reads `LITELLM_BASE_URL` from env (falls back to hardcoded).
+- `scripts/gbrain-digest.py` -- Level 1 digest generator (Python, zero deps). Runs as `no_agent=True` cron -- writes directly to Mnemosyne's memory.md file. Requires `LITELLM_BASE_URL` in environment.
 - `plugin/plugin.yaml` -- Hermes plugin manifest
 - `plugin/__init__.py` -- Plugin entry point (registers `pre_llm_call` hook)
-- `plugin/core.py` -- Search and injection logic. Health-checks LM Studio before searching (skips injection if unreachable, 0ms overhead). Uses `@lru_cache(maxsize=128)` for query dedup. Reads `LITELLM_BASE_URL` from env.
+- `plugin/core.py` -- Search and injection logic. Health-checks LM Studio before searching (skips injection if unreachable, 0ms overhead). Uses `@lru_cache(maxsize=128)` for query dedup. Requires `LITELLM_BASE_URL` in environment.
+- `requirements.txt` -- Python dependencies (`httpx`)
 
 ## License
 
