@@ -1,0 +1,7 @@
+name: gbrain-inject
+version: 1.0.0
+description: "Level 2 relevance-gated injection — searches GBrain on session start and injects relevant pages into the first user message."
+author: Hermes Agent
+kind: standalone
+provides_hooks:
+  - pre_llm_call
